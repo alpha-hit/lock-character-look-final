@@ -13,6 +13,9 @@ C) Recipe-card / mise-en-place metaphor (ingredients, prep, plating).
    negative locks and QC vague.
 """
 
+import os
+from pathlib import Path
+
 FORMULA = """TOVA CUSTODY-LOCK: paste,never paraphrase
 1 ID='Tova,9,clock apprentice,4.5 heads,round face,copper bob+white streak left,crescent scar left brow,teal oilskin #0F6B6E,3 brass buttons,red scarf,patched left boot,ink+cel'. Sheet:front/3-4/profile,6 faces,walk/run/point;3 hero frames.
 2 SHOT=[ID]+[1 action]+[lens/height/move]+[place/light]+'same face/outfit/palette'. NEG='new hair,age shift,extra fingers,logo,text,photoreal,style shift'.
@@ -22,9 +25,22 @@ FORMULA = """TOVA CUSTODY-LOCK: paste,never paraphrase
 Fix:drift->tighter face crop;hands->give prop;flicker->less motion;voice->same 30s clone sample."""
 
 
+def entry_path() -> Path:
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if output_dir:
+        return Path(output_dir) / "entry.txt"
+    output = Path("/output")
+    if output.is_dir() and os.access(output, os.W_OK):
+        return output / "entry.txt"
+    return Path("./entry.txt")
+
+
 def main() -> None:
     assert len(FORMULA) <= 1000, len(FORMULA)
     print(FORMULA)
+    path = entry_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(FORMULA + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
